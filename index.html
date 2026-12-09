@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Cover Maker</title>
+<meta name="claude:search" content="A cover maker for a Java tutorial Reel and Shorts series. Type a topic and it appears in cyan and violet pixel letters on the monitor screen under a big JAVA sign, previewed live at 9:16. Download the finished 1080x1920 PNG cover. A template tool, like a thumbnail generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet studio tool, matter-of-fact, the cover does the talking
+   IDEA: the page is the same grey photo studio the cover was shot in
+   PICTURE: the live 9:16 cover itself, large, updating as you type
+   COLOUR and TYPE: studio greys #17191c/#24272b, soft white ink, one warm orange accent for the action; covers use the channel cyan #22D3EE + violet #A78BFA; Silkscreen pixel caps for the title, IBM Plex Sans for text
+   LAYOUT: cover left, controls right in one calm column; stacked title, cover, controls under 820px */
+:root{color-scheme:dark;--bg:#17191c;--panel:#202327;--line:#33373c;--ink:#eceef0;--dim:#9aa0a7;--acc:#e07a2e;--acc-ink:#1a1206}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#2b2e33 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1160px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.stage{display:flex;justify-content:center}
+.phone{position:relative;height:min(82vh,860px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#0d0f11;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #2e3236}
+.phone img{display:block;width:100%;height:100%;object-fit:cover}
+.phone .crop{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.35);pointer-events:none;display:none}
+.phone.guides .crop{display:block}
+.phone .ui{position:absolute;left:0;right:0;bottom:0;height:20%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 8px,transparent 8px 16px);border-top:1px dashed rgba(255,255,255,.35);display:none}
+.phone.guides .ui{display:block}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Silkscreen",monospace;margin:0 0 10px;letter-spacing:0}
+.lede{color:var(--dim);margin:0 0 28px;max-width:46ch}
+label{display:block;font-weight:600;margin-bottom:8px}
+.field{display:flex;gap:8px}
+input[type=text]{flex:1;font:500 18px/1.3 "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:52px}
+input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{color:var(--dim);font-size:14px;margin:8px 0 0}
+.warn{color:#ffb27a;font-size:14px;margin:8px 0 0;min-height:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 28px}
+.chips span{width:100%;font-size:14px;color:var(--dim)}
+.chip{font:500 14px/1 "IBM Plex Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+.chip:hover{border-color:#5a6068;background:#24272b}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:600 17px/1 "IBM Plex Sans",sans-serif;color:var(--acc-ink);background:var(--acc);border:0;border-radius:12px;min-height:56px;cursor:pointer}
+.dl:hover{filter:brightness(1.08)}
+.dl[disabled]{opacity:.5;cursor:default}
+.status{font-size:14px;color:var(--dim);margin:10px 0 0;min-height:1.4em}
+.row{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:14px;color:var(--dim)}
+.row input{width:20px;height:20px;accent-color:var(--acc)}
+.meta{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+.meta b{color:var(--ink);font-weight:600}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.head{order:-1}.phone{height:auto;width:min(100%,420px)}}
+@media(prefers-reduced-motion:no-preference){.phone img{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="stage">
+    <div class="phone" id="phone">
+      <img id="out" alt="Cover preview">
+      <div class="crop" style="top:12.5%"></div><div class="crop" style="top:87.5%"></div>
+      <div class="ui"></div>
+    </div>
+  </div>
+  <section class="controls">
+    <div class="head">
+      <h1>Java cover maker</h1>
+      <p class="lede">Type the video's topic. It appears on the monitor under the JAVA sign, sized to fit, and you download a 1080×1920 cover.</p>
+    </div>
+    <form id="f" autocomplete="off">
+      <label for="topic">Topic</label>
+      <div class="field"><input type="text" id="topic" maxlength="60" value="JDK vs JRE vs JVM"></div>
+      <p class="hint">Small words like vs, and, in, of come out smaller and grey. Type | to choose where a line breaks.</p>
+      <p class="warn" id="warn"></p>
+    </form>
+    <div class="chips" id="chips"><span>Try one</span></div>
+    <button class="dl" id="dl" type="button">Download cover (PNG)</button>
+    <p class="status" id="status"></p>
+    <div class="row"><input type="checkbox" id="mark" checked><label for="mark" style="margin:0;font-weight:400">Add channel mark (explain.logic logo + name, small at the bottom of the screen)</label></div>
+    <div class="row" style="margin-top:12px"><input type="checkbox" id="guides"><label for="guides" style="margin:0;font-weight:400">Show Instagram grid crop (3:4) and the bottom zone covered by app buttons</label></div>
+    <p class="meta">Keep topics to 4–5 words: shorter topics print bigger. One long word like <b>StringBuilder</b> can't be split, so it makes the whole line smaller.</p>
+  </section>
+</main>
+<script>
+{
+const W=1080,H=1920, SRC_W=941,SRC_H=1670;
+const SCREEN=[49/SRC_W,570/SRC_H,890/SRC_W,1036/SRC_H];
+const MAIN='#EDEFF1', SMALL='#969CA3', CYAN='#22D3EE', VIOLET='#A78BFA', MX=.08, MY=.14, MAXCAP=.30, SS=.6;
+const CONN=new Set(['vs','vs.','and','or','in','of','the','to','for','with','&']);
+const GW=5,GH=7,TRACK=1,WGAP=3,LGAP=4;
+const G={"A":".###.#...##...#######...##...##...#","B":"####.#...##...#####.#...##...#####.","C":".###.#...##....#....#....#...#.###.","D":"####.#...##...##...##...##...#####.","E":"######....#....####.#....#....#####","F":"######....#....####.#....#....#....","G":".###.#...##....#.####...##...#.####","H":"#...##...##...#######...##...##...#","I":"#####..#....#....#....#....#..#####","J":"..###...#....#....#....#.#..#..##..","K":"#...##..#.#.#..##...#.#..#..#.#...#","L":"#....#....#....#....#....#....#####","M":"#...###.###.#.##.#.##...##...##...#","N":"#...###..##.#.##..###...##...##...#","O":".###.#...##...##...##...##...#.###.","P":"####.#...##...#####.#....#....#....","Q":".###.#...##...##...##.#.##..#..##.#","R":"####.#...##...#####.#.#..#..#.#...#","S":".#####....#.....###.....#....#####.","T":"#####..#....#....#....#....#....#..","U":"#...##...##...##...##...##...#.###.","V":"#...##...##...##...##...#.#.#...#..","W":"#...##...##...##.#.##.#.###.###...#","X":"#...##...#.#.#...#...#.#.#...##...#","Y":"#...##...#.#.#...#....#....#....#..","Z":"#####....#...#...#...#...#....#####","0":".###.#...##..###.#.###..##...#.###.","1":"..#...##....#....#....#....#...###.","2":".###.#...#....#...#...#...#...#####","3":"####.....#....#.###.....#....#####.","4":"...#...##..#.#.#..#.#####...#....#.","5":"######....####.....#....##...#.###.","6":".###.#....#....####.#...##...#.###.","7":"#####....#...#...#...#....#....#...","8":".###.#...##...#.###.#...##...#.###.","9":".###.#...##...#.####....#....#.###.",".":"..........................##...##..",",":".....................##....#...#...",":":"......##...##........##...##.......","-":"...............#####...............","+":".......#....#..#####..#....#.......","=":"..........#####.....#####..........","/":"....#....#...#...#...#...#....#....","!":"..#....#....#....#....#.........#..","?":".###.#...#....#...#...#.........#..","(":"...#...#...#....#....#.....#.....#.",")":".#.....#.....#....#....#...#...#...","<":"...#...#...#...#.....#.....#.....#.",">":".#.....#.....#.....#...#...#...#...","&":".##..#..#.#.#...#...#.#.##..#..##.#","#":".#.#..#.#.#####.#.#.#####.#.#..#.#.","'":"..#....#...#.......................","\"":".#.#..#.#..........................","_":"..............................#####","*":".....#.#.#.###.#####.###.#.#.#.....","@":".###.#...##.####.#.##.####.....###.","%":"##..###..#...#...#...#...#..###..##"," ":"..................................."};
+const $=id=>document.getElementById(id);
+const base=new Image(); let ready=false, lastBlob=null, url=null;
+
+function norm(t){return t.split(/(\s+|\|)/).map(k=>(k.trim()&&k!=='|')?(CONN.has(k.toLowerCase())?k.toLowerCase():k.toUpperCase()):k).join('').replace(/[ \t]+/g,' ').trim()}
+const isSmall=ch=>ch!==ch.toUpperCase();
+function lw(line,p,ps){let w=0;const c=[...line];c.forEach((ch,i)=>{if(ch===' '){w+=WGAP*p;return}const s=isSmall(ch)?ps:p;w+=GW*s;if(i<c.length-1&&c[i+1]!==' ')w+=TRACK*s});return w}
+function* layouts(t){if(t.includes('|')){yield t.split('|').map(s=>s.trim()).filter(Boolean);return}const w=t.split(' '),n=w.length;yield [w.join(' ')];
+ for(let i=1;i<n;i++)yield [w.slice(0,i).join(' '),w.slice(i).join(' ')];
+ for(let i=1;i<n;i++)for(let j=i+1;j<n;j++)yield [w.slice(0,i).join(' '),w.slice(i,j).join(' '),w.slice(j).join(' ')]}
+function best(t,bw,bh,maxcap){let b=null;for(const L of layouts(t)){let p=1;for(;;){const q=p+1,qs=Math.max(1,Math.round(q*SS)),h=L.length*GH*q+(L.length-1)*LGAP*q;
+ if(GH*q>maxcap||h>bh||Math.max(...L.map(l=>lw(l,q,qs)))>bw)break;p=q}
+ const dang=L.slice(0,-1).some(l=>{const w=l.split(' ');return CONN.has(w[w.length-1])});
+ const sc=[dang?0:1,p,-L.length];if(!b||sc[0]>b.sc[0]||(sc[0]===b.sc[0]&&(sc[1]>b.sc[1]||(sc[1]===b.sc[1]&&sc[2]>b.sc[2]))))b={sc,L,p}}return b}
+// chip colours, as in the video header: first term cyan, last term violet, middle terms white, connectors grey
+function termColours(text){const t=text.replace(/\|/g,' ').split(' ').filter(w=>w&&!CONN.has(w));const m=new Map();
+ t.forEach((w,i)=>{if(!m.has(w))m.set(w,i===0?CYAN:(i===t.length-1?VIOLET:MAIN))});if(t.length)m.set(t[0],CYAN);return m}
+let COLS=new Map();
+function drawLine(c,line,x,base,p,ps){const ch=[...line];let wi=0;const words=line.split(' ');ch.forEach((k,i)=>{if(k===' '){x+=WGAP*p;wi++;return}const sm=isSmall(k),s=sm?ps:p,g=G[k.toUpperCase()];c.fillStyle=sm?SMALL:(COLS.get(words[wi])||MAIN);const top=base-GH*s;
+ for(let r=0;r<GH;r++)for(let q=0;q<GW;q++)if(g[r*GW+q]==='#')c.fillRect(x+q*s,top+r*s,s,s);x+=GW*s;if(i<ch.length-1&&ch[i+1]!==' ')x+=TRACK*s})}
+
+const MARK_COL='#7C838B', SCREEN_BG='#0C1013', NAME='explain.logic';
+function drawMark(c,cx,cy,h){
+ // explain.logic logo (brackets, trail dots, play dot) from its 1080 viewBox; art box x198..882, y338..742
+ const s=h/404, ox=cx-540*s, oy=cy-540*s, X=v=>ox+v*s, Y=v=>oy+v*s;
+ c.save();const gr=c.createLinearGradient(X(198),0,X(882),0);gr.addColorStop(0,'#22D3EE');gr.addColorStop(1,'#8B5CF6');c.strokeStyle=gr;c.fillStyle='#22D3EE';c.lineWidth=44*s;c.lineCap='round';c.lineJoin='round';
+ c.beginPath();c.moveTo(X(370),Y(360));c.lineTo(X(220),Y(540));c.lineTo(X(370),Y(720));c.moveTo(X(710),Y(360));c.lineTo(X(860),Y(540));c.lineTo(X(710),Y(720));c.stroke();
+ [[410,14,.25],[460,20,.5],[520,27,.8],[600,40,1]].forEach(([x,r,o])=>{c.globalAlpha=o;c.fillStyle=x===600?gr:'#22D3EE';c.beginPath();c.arc(X(x),Y(540),r*s,0,7);c.fill()});
+ c.globalAlpha=1;c.fillStyle=SCREEN_BG;c.beginPath();c.moveTo(X(590),Y(520));c.lineTo(X(590),Y(560));c.lineTo(X(624),Y(540));c.closePath();c.fill();
+ c.restore();return 684*s}
+function drawLockup(c,sx0,sw,sy1,sh){
+ const h=Math.round(sh*.065), fs=Math.round(h*.78), gap=Math.round(h*.4);
+ c.font='500 '+fs+'px "IBM Plex Mono", ui-monospace, monospace';
+ const tw=c.measureText(NAME).width, mw=684*h/404, total=mw+gap+tw, x=sx0+(sw-total)/2, cy=sy1-sh*.075;
+ drawMark(c,x+mw/2-((540-540)*0),cy,h);
+ c.fillStyle=MARK_COL;c.textBaseline='middle';c.fillText(NAME,x+mw+gap,cy+fs*.04)}
+function render(){
+ if(!ready)return;
+ const raw=$('topic').value, bad=[...new Set([...raw].filter(ch=>ch!=='|'&&!G[ch.toUpperCase()]))];
+ $('warn').textContent=bad.length?'Not in the pixel font, left out: '+bad.join(' '):'';
+ const text=norm([...raw].filter(ch=>ch==='|'||G[ch.toUpperCase()]).join(''));
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ c.imageSmoothingQuality='high';c.drawImage(base,0,0,W,H);
+ const sx0=Math.round(SCREEN[0]*W),sy0=Math.round(SCREEN[1]*H),sx1=Math.round(SCREEN[2]*W),sy1=Math.round(SCREEN[3]*H),sw=sx1-sx0,sh=sy1-sy0;
+ if(text.replace(/\|/g,'').trim()){
+  const b=best(text,Math.floor(sw*(1-2*MX)),Math.floor(sh*(1-2*MY)),sh*MAXCAP),p=b.p,ps=Math.max(1,Math.round(p*SS));
+  const ly=document.createElement('canvas');ly.width=W;ly.height=H;const l=ly.getContext('2d');
+  const bh=b.L.length*GH*p+(b.L.length-1)*LGAP*p;let y=sy0+Math.floor((sh-bh)/2)-($('mark').checked?Math.round(sh*.035):0);
+  COLS=termColours(text);
+  for(const line of b.L){y+=GH*p;drawLine(l,line,sx0+Math.floor((sw-lw(line,p,ps))/2),y,p,ps);y+=LGAP*p}
+  const sm=document.createElement('canvas'),f=8;sm.width=W/f;sm.height=H/f;const s2=sm.getContext('2d');s2.imageSmoothingEnabled=true;s2.drawImage(ly,0,0,W/f,H/f);
+  c.save();c.globalAlpha=.4;c.imageSmoothingEnabled=true;c.drawImage(sm,0,0,W,H);c.restore();
+  c.drawImage(ly,0,0);
+  if($('mark').checked)drawLockup(c,sx0,sw,sy1,sh);
+  $('status').textContent=b.L.length+(b.L.length>1?' lines':' line')+' · '+(p>=15?'big and clear':p>=11?'good size':'small: try a shorter topic');
+ } else {$('status').textContent='Type a topic to put it on the screen.';if($('mark').checked)drawLockup(c,sx0,sw,sy1,sh)}
+ c.fillStyle='rgba(0,0,0,.15)';for(let yy=sy0;yy<sy1;yy+=3)c.fillRect(sx0,yy,sw,1);
+ const e=Math.round(sw/14);
+ [[sx0,sy0,sx0+e,sy0,sx0,sy0,e,sh],[sx1,sy0,sx1-e,sy0,sx1-e,sy0,e,sh],[sx0,sy0,sx0,sy0+e,sx0,sy0,sw,e],[sx0,sy1,sx0,sy1-e,sx0,sy1-e,sw,e]].forEach(([a,b2,cx,d,x,y2,w,h])=>{const g=c.createLinearGradient(a,b2,cx,d);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x,y2,w,h)});
+ cv.toBlob(bl=>{lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url},'image/png');
+ try{localStorage.setItem('javaCoverTopic',raw)}catch(_){}
+}
+const slug=t=>t.toLowerCase().replace(/\|/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cover';
+
+['JDK vs JRE vs JVM','HashMap Internals','OOP Basics','Exceptions in Java','Streams API','Threads vs Processes'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.addEventListener('click',()=>{$('topic').value=t;render()});$('chips').appendChild(b)});
+try{const s=localStorage.getItem('javaCoverTopic');if(s)$('topic').value=s}catch(_){}
+let tm;$('topic').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,120)});
+$('f').addEventListener('submit',e=>{e.preventDefault();render()});
+$('mark').addEventListener('change',e=>{try{localStorage.setItem('javaCoverMark',e.target.checked?'1':'0')}catch(_){}render()});
+try{if(localStorage.getItem('javaCoverMark')==='0')$('mark').checked=false}catch(_){}
+$('guides').addEventListener('change',e=>$('phone').classList.toggle('guides',e.target.checked));
+
+let dl=null;
+$('dl').addEventListener('click',async()=>{
+ if(!lastBlob)return;
+ if(!dl&&!window.claude){ // plain website (e.g. GitHub Pages): a normal browser download works
+  const a=document.createElement('a');a.href=url;a.download='cover_'+slug($('topic').value)+'.png';document.body.appendChild(a);a.click();a.remove();
+  $('status').textContent='Downloaded.';return}
+ if(!dl){$('status').textContent='Downloads aren\'t available here: press and hold (or right-click) the cover and choose Save image.';return}
+ try{await dl.save({filename:'cover_'+slug($('topic').value)+'.png',data:lastBlob});$('status').textContent='Saved.'}
+ catch(err){const c=err&&err.code;$('status').textContent=c==='declined'?'Download cancelled.':c==='rate_limited'?'One moment, then try again.':'Couldn\'t save here: press and hold (or right-click) the cover and choose Save image.'}
+});
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+base.onload=()=>{ready=true;render();if(document.fonts)document.fonts.load('500 30px "IBM Plex Mono"').then(render).catch(()=>{})};
+base.onerror=()=>{$('status').textContent='The template image did not load. Reload the page.'};
+base.src='base.webp';
+}
+</script>
+</body>
+</html>
