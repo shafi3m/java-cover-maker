@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Java Cover Maker</title>
-<meta name="claude:search" content="A cover maker for a Java tutorial Reel and Shorts series. Type a topic and it appears in cyan and violet pixel letters on the monitor screen under a big JAVA sign, previewed live at 9:16. Download the finished 1080x1920 PNG cover. A template tool, like a thumbnail generator.">
+<meta name="claude:search" content="A cover maker for Reel and Shorts series, with two styles. Java: type a topic and it appears in cyan and violet pixel letters on the monitor under a big JAVA sign. Prompt Engineering: type a sub-topic and part number and it appears on a gradient card with a 3D speech bubble under a big two-tone series title. Live 9:16 preview and a 1080x1920 PNG download. A template tool, like a thumbnail generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a quiet studio tool, matter-of-fact, the cover does the talking
    IDEA: the page is the same grey photo studio the cover was shot in
@@ -44,6 +44,12 @@ input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc)
 .row input{width:20px;height:20px;accent-color:var(--acc)}
 .meta{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
 .meta b{color:var(--ink);font-weight:600}
+.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 26px}
+.seg button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--dim);font:600 15px/1.2 "IBM Plex Sans",sans-serif;cursor:pointer;padding:0 10px}
+.seg button[aria-pressed=true]{background:#30343a;color:var(--ink);box-shadow:inset 0 0 0 1px #464b52}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px}
+.lbl2{margin-top:18px}
+[hidden]{display:none!important}
 @media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.head{order:-1}.phone{height:auto;width:min(100%,420px)}}
 @media(prefers-reduced-motion:no-preference){.phone img{transition:opacity .15s}}
 </style>
@@ -59,9 +65,36 @@ input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc)
   </div>
   <section class="controls">
     <div class="head">
-      <h1>Java cover maker</h1>
-      <p class="lede">Type the video's topic. It appears on the monitor under the JAVA sign, sized to fit, and you download a 1080×1920 cover.</p>
+      <h1>Cover maker</h1>
+      <p class="lede" id="lede">Type the video's topic. It appears on the monitor under the JAVA sign, sized to fit, and you download a 1080×1920 cover.</p>
     </div>
+    <div class="seg" role="group" aria-label="Cover style">
+      <button type="button" id="mJava" aria-pressed="true">Java</button>
+      <button type="button" id="mPE" aria-pressed="false">Prompt Engineering</button>
+      <button type="button" id="mTR" aria-pressed="false">Interview Trap</button>
+    </div>
+    <form id="peUI" autocomplete="off" hidden>
+      <div class="two">
+        <div><label for="peSub">Sub-topic</label><div class="field"><input type="text" id="peSub" maxlength="70" value="What is prompt engineering?"></div></div>
+        <div><label for="pePart">Part</label><div class="field"><input type="text" id="pePart" inputmode="numeric" maxlength="3" value="1"></div></div>
+      </div>
+      <p class="hint">Goes on the card in big white letters and shrinks to fit. Leave Part empty to hide the badge.</p>
+      <label for="peTitle" class="lbl2">Series title</label>
+      <div class="field"><input type="text" id="peTitle" maxlength="40" value="Prompt Engineering"></div>
+      <p class="hint">The first word is dark, the rest grey. Type | to choose where the line breaks.</p>
+      <div class="chips" id="peChips" style="margin-bottom:22px"><span>Try one</span></div>
+    </form>
+    <form id="trUI" autocomplete="off" hidden>
+      <div class="two">
+        <div><label for="trCode">Trap code</label><div class="field"><input type="text" id="trCode" maxlength="60" value="0.1 + 0.2 == 0.3 ?"></div></div>
+        <div><label for="trEp">Episode</label><div class="field"><input type="text" id="trEp" inputmode="numeric" maxlength="2" value="1"></div></div>
+      </div>
+      <p class="hint">The code goes on the bottom line; + - * / == != turn red. Long code shrinks to fit.</p>
+      <label for="trHook" class="lbl2">Small line</label>
+      <div class="field"><input type="text" id="trHook" maxlength="34" value="Sab yahi galti karte hain."></div>
+      <div class="chips" id="trChips" style="margin-bottom:22px"><span>Try one</span></div>
+    </form>
+    <div id="javaUI">
     <form id="f" autocomplete="off">
       <label for="topic">Topic</label>
       <div class="field"><input type="text" id="topic" maxlength="60" value="JDK vs JRE vs JVM"></div>
@@ -69,11 +102,12 @@ input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc)
       <p class="warn" id="warn"></p>
     </form>
     <div class="chips" id="chips"><span>Try one</span></div>
+    </div>
     <button class="dl" id="dl" type="button">Download cover (PNG)</button>
     <p class="status" id="status"></p>
-    <div class="row"><input type="checkbox" id="mark" checked><label for="mark" style="margin:0;font-weight:400">Add channel mark (explain.logic logo + name, small at the bottom of the screen)</label></div>
+    <div class="row" id="markRow"><input type="checkbox" id="mark" checked><label for="mark" style="margin:0;font-weight:400">Add channel mark (explain.logic logo + name, small at the bottom of the screen)</label></div>
     <div class="row" style="margin-top:12px"><input type="checkbox" id="guides"><label for="guides" style="margin:0;font-weight:400">Show Instagram grid crop (3:4) and the bottom zone covered by app buttons</label></div>
-    <p class="meta">Keep topics to 4–5 words: shorter topics print bigger. One long word like <b>StringBuilder</b> can't be split, so it makes the whole line smaller.</p>
+    <p class="meta" id="javaMeta">Keep topics to 4–5 words: shorter topics print bigger. One long word like <b>StringBuilder</b> can't be split, so it makes the whole line smaller.</p>
   </section>
 </main>
 <script>
@@ -105,13 +139,13 @@ function drawLine(c,line,x,base,p,ps){const ch=[...line];let wi=0;const words=li
  for(let r=0;r<GH;r++)for(let q=0;q<GW;q++)if(g[r*GW+q]==='#')c.fillRect(x+q*s,top+r*s,s,s);x+=GW*s;if(i<ch.length-1&&ch[i+1]!==' ')x+=TRACK*s})}
 
 const MARK_COL='#7C838B', SCREEN_BG='#0C1013', NAME='explain.logic';
-function drawMark(c,cx,cy,h){
+function drawMark(c,cx,cy,h,cut){
  // explain.logic logo (brackets, trail dots, play dot) from its 1080 viewBox; art box x198..882, y338..742
  const s=h/404, ox=cx-540*s, oy=cy-540*s, X=v=>ox+v*s, Y=v=>oy+v*s;
  c.save();const gr=c.createLinearGradient(X(198),0,X(882),0);gr.addColorStop(0,'#22D3EE');gr.addColorStop(1,'#8B5CF6');c.strokeStyle=gr;c.fillStyle='#22D3EE';c.lineWidth=44*s;c.lineCap='round';c.lineJoin='round';
  c.beginPath();c.moveTo(X(370),Y(360));c.lineTo(X(220),Y(540));c.lineTo(X(370),Y(720));c.moveTo(X(710),Y(360));c.lineTo(X(860),Y(540));c.lineTo(X(710),Y(720));c.stroke();
  [[410,14,.25],[460,20,.5],[520,27,.8],[600,40,1]].forEach(([x,r,o])=>{c.globalAlpha=o;c.fillStyle=x===600?gr:'#22D3EE';c.beginPath();c.arc(X(x),Y(540),r*s,0,7);c.fill()});
- c.globalAlpha=1;c.fillStyle=SCREEN_BG;c.beginPath();c.moveTo(X(590),Y(520));c.lineTo(X(590),Y(560));c.lineTo(X(624),Y(540));c.closePath();c.fill();
+ c.globalAlpha=1;c.fillStyle=cut||SCREEN_BG;c.beginPath();c.moveTo(X(590),Y(520));c.lineTo(X(590),Y(560));c.lineTo(X(624),Y(540));c.closePath();c.fill();
  c.restore();return 684*s}
 function drawLockup(c,sx0,sw,sy1,sh){
  const h=Math.round(sh*.065), fs=Math.round(h*.78), gap=Math.round(h*.4);
@@ -119,7 +153,8 @@ function drawLockup(c,sx0,sw,sy1,sh){
  const tw=c.measureText(NAME).width, mw=684*h/404, total=mw+gap+tw, x=sx0+(sw-total)/2, cy=sy1-sh*.075;
  drawMark(c,x+mw/2-((540-540)*0),cy,h);
  c.fillStyle=MARK_COL;c.textBaseline='middle';c.fillText(NAME,x+mw+gap,cy+fs*.04)}
-function render(){
+function render(){if(mode==='pe')return renderPE();if(mode==='tr')return renderTR();renderJava()}
+function renderJava(){
  if(!ready)return;
  const raw=$('topic').value, bad=[...new Set([...raw].filter(ch=>ch!=='|'&&!G[ch.toUpperCase()]))];
  $('warn').textContent=bad.length?'Not in the pixel font, left out: '+bad.join(' '):'';
@@ -145,6 +180,73 @@ function render(){
  cv.toBlob(bl=>{lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url},'image/png');
  try{localStorage.setItem('javaCoverTopic',raw)}catch(_){}
 }
+// ---------- Prompt Engineering series ----------
+const PE_BG='#E8EAEE', PE_INK='#0B1020', PE_GREY='#9AA2B3', PE_VIO='#7C3AED';
+const plate=new Image(); let plateReady=false, mode='java';
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wrap(c,text,maxW){const words=text.split(/\s+/).filter(Boolean);const L=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;if(cur&&c.measureText(t).width>maxW){L.push(cur);cur=w}else cur=t}if(cur)L.push(cur);return L}
+function renderPE(){
+ if(!plateReady)return;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ c.fillStyle=PE_BG;c.fillRect(0,0,W,H);
+ const py=300,ph=Math.round(W*plate.naturalHeight/plate.naturalWidth);c.imageSmoothingQuality='high';c.drawImage(plate,0,py,W,ph);
+ [[py,py+ph*.10,1,0],[py+ph*.92,py+ph,0,1]].forEach(([a,b,o1,o2])=>{const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,'rgba(232,234,238,'+o1+')');g.addColorStop(1,'rgba(232,234,238,'+o2+')');c.fillStyle=g;c.fillRect(0,a-1,W,b-a+2)});
+ c.fillStyle=PE_BG;c.fillRect(0,py+ph-1,W,H);
+ c.font='600 30px Inter, sans-serif';const nw=c.measureText(NAME).width,mh=35.4,mw=60,gap=14,bx=(W-(mw+gap+nw))/2,by=280;
+ drawMark(c,bx+mw/2,by,mh,PE_BG);c.fillStyle=PE_INK;c.textBaseline='middle';c.fillText(NAME,bx+mw+gap,by+1);
+ const raw=$('peTitle').value.trim()||'Prompt Engineering';let T=raw.includes('|')?raw.split('|').map(t=>t.trim()).filter(Boolean):(()=>{const i=raw.indexOf(' ');return i<0?[raw]:[raw.slice(0,i),raw.slice(i+1)]})();T=T.slice(0,3);
+ let fs=166;const fit=()=>{c.font='800 '+fs+'px Inter, sans-serif';if('letterSpacing' in c)c.letterSpacing=(-.05*fs)+'px';return Math.max(...T.map(t=>c.measureText(t).width))};
+ while(fit()>960&&fs>70)fs-=4;
+ c.textAlign='center';c.textBaseline='middle';T.forEach((t,i)=>{c.fillStyle=i===0?PE_INK:PE_GREY;c.fillText(t,W/2,425+i*fs*.9)});
+ if('letterSpacing' in c)c.letterSpacing='0px';c.textAlign='left';
+ const part=$('pePart').value.trim();let subTop=1100;
+ if(part){const lab='PART '+(/^\d+$/.test(part)?part.padStart(2,'0'):part.toUpperCase());c.font='600 28px "JetBrains Mono", monospace';if('letterSpacing' in c)c.letterSpacing='1.1px';
+  const tw=c.measureText(lab).width;c.fillStyle='#fff';rr(c,96,1030,tw+52,52,26);c.fill();c.fillStyle=PE_VIO;c.textBaseline='middle';c.fillText(lab,122,1057);if('letterSpacing' in c)c.letterSpacing='0px'} else subTop=1060;
+ const sub=$('peSub').value.trim();let L=[],f=72;
+ if(sub){for(;f>=36;f-=2){c.font='700 '+f+'px Inter, sans-serif';if('letterSpacing' in c)c.letterSpacing=(-.03*f)+'px';L=wrap(c,sub,470);if(L.length*f*1.02<=330&&Math.max(...L.map(l=>c.measureText(l).width))<=470)break}
+  c.fillStyle='#fff';c.textBaseline='top';L.forEach((l,i)=>c.fillText(l,96,subTop+i*f*1.02));if('letterSpacing' in c)c.letterSpacing='0px'}
+ $('warn').textContent='';$('status').textContent=sub?(L.length+(L.length>1?' lines':' line')+' · '+(f>=60?'big and clear':f>=46?'good size':'small: try a shorter sub-topic')):'Type a sub-topic to put it on the card.';
+ cv.toBlob(bl=>{lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url},'image/png');
+ try{localStorage.setItem('peCover',JSON.stringify({sub,part:$('pePart').value,title:$('peTitle').value}))}catch(_){}
+}
+// ---------- Interview Trap series ----------
+const trBase=new Image(); let trReady=false;
+function renderTR(){
+ if(!trReady)return;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.drawImage(trBase,0,0,W,H);
+ const LS=(v)=>{if('letterSpacing' in c)c.letterSpacing=v};
+ const ep=($('trEp').value.trim()||'1').replace(/\D/g,'').slice(0,2)||'1';
+ c.fillStyle='#0E0D12';c.font='700 132px "Roboto Mono", monospace';LS('-7.9px');c.textAlign='center';c.textBaseline='middle';c.fillText('#'+ep.padStart(2,'0'),815,392);
+ c.textAlign='left';LS('0px');
+ const hook=$('trHook').value.trim();c.font='500 30px Inter, sans-serif';LS('0.3px');c.fillText(hook,536,1396);
+ const code='>'+$('trCode').value.trim();let f=64;
+ const fit=()=>{c.font='500 '+f+'px "Roboto Mono", monospace';LS((-.03*f)+'px');return c.measureText(code).width};
+ while(fit()>888&&f>30)f-=2;
+ const parts=code.split(/(==|!=|&&|\|\||[+\-*\/%])/);let x=96;
+ parts.forEach((t,i)=>{if(!t)return;c.fillStyle=i%2?'#F2443F':'#EFE9DD';c.fillText(t,x,1462+32);x+=c.measureText(t).width});
+ LS('0px');$('warn').textContent='';$('status').textContent=f>=56?'Code line: big and clear':f>=44?'Code line: good size':'Code line: small, try shorter code';
+ cv.toBlob(bl=>{lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url},'image/png');
+ try{localStorage.setItem('trCover',JSON.stringify({code:$('trCode').value,ep:$('trEp').value,hook:$('trHook').value}))}catch(_){}
+}
+try{const o=JSON.parse(localStorage.getItem('trCover')||'null');if(o){$('trCode').value=o.code||'';$('trEp').value=o.ep||'1';$('trHook').value=o.hook??''}}catch(_){}
+['trCode','trEp','trHook'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tp);tp=setTimeout(render,120)}));
+$('trUI').addEventListener('submit',e=>{e.preventDefault();render()});
+[['0.1 + 0.2 == 0.3 ?',1],['"a" == new String("a")',2],['i = i++ + ++i',3],['Integer 127 == 127',4],['finally vs return',5]].forEach(([t,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n+' · '+t;b.addEventListener('click',()=>{$('trCode').value=t;$('trEp').value=n;render()});$('trChips').appendChild(b)});
+trBase.onload=()=>{trReady=true;if(document.fonts)Promise.all(['700 132px "Roboto Mono"','500 64px "Roboto Mono"','500 30px Inter'].map(f=>document.fonts.load(f))).then(()=>{if(mode==='tr')render()}).catch(()=>{});if(mode==='tr')render()};
+trBase.src='trap_base.webp';
+function setMode(m){mode=m;$('mJava').setAttribute('aria-pressed',m==='java');$('mPE').setAttribute('aria-pressed',m==='pe');$('mTR').setAttribute('aria-pressed',m==='tr');$('trUI').hidden=m!=='tr';
+ $('javaUI').hidden=m!=='java';$('markRow').hidden=m!=='java';$('javaMeta').hidden=m!=='java';$('peUI').hidden=m!=='pe';
+ $('lede').textContent=m==='java'?'Type the video\'s topic. It appears on the monitor under the JAVA sign, sized to fit, and you download a 1080×1920 cover.':m==='tr'?'Type the trap code and episode number. They go in the [#01] box and on the bottom code line under the mousetrap, and you download a 1080×1920 cover.':'Type the sub-topic and part number. They go on the gradient card under the big series title, and you download a 1080×1920 cover.';
+ try{localStorage.setItem('coverMode',m)}catch(_){}render()}
+$('mJava').addEventListener('click',()=>setMode('java'));$('mPE').addEventListener('click',()=>setMode('pe'));$('mTR').addEventListener('click',()=>setMode('tr'));
+try{const o=JSON.parse(localStorage.getItem('peCover')||'null');if(o){$('peSub').value=o.sub||'';$('pePart').value=o.part||'';$('peTitle').value=o.title||'Prompt Engineering'}}catch(_){}
+let tp;['peSub','pePart','peTitle'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tp);tp=setTimeout(render,120)}));
+$('peUI').addEventListener('submit',e=>{e.preventDefault();render()});
+[['What is prompt engineering?',1],['4 key elements',2],['Zero, one or few-shot',3],['Chain-of-thought',4],['5 tips for better prompts',5]].forEach(([t,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n+' · '+t;b.addEventListener('click',()=>{$('peSub').value=t;$('pePart').value=n;render()});$('peChips').appendChild(b)});
+plate.onload=()=>{plateReady=true;if(document.fonts)Promise.all(['800 40px Inter','700 40px Inter','600 30px Inter','600 28px "JetBrains Mono"'].map(f=>document.fonts.load(f))).then(()=>{if(mode==='pe')render()}).catch(()=>{});if(mode==='pe')render()};
+plate.src='pe_plate.webp';
+const fileName=()=>mode==='tr'?('trap_'+(($('trEp').value.replace(/\D/g,'')||'1').padStart(2,'0'))+'.png'):mode==='pe'?('reel_'+($('pePart').value.trim()?'part'+$('pePart').value.trim().padStart(2,'0')+'_':'')+slug($('peSub').value)+'.png'):'cover_'+slug($('topic').value)+'.png';
 const slug=t=>t.toLowerCase().replace(/\|/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cover';
 
 ['JDK vs JRE vs JVM','HashMap Internals','OOP Basics','Exceptions in Java','Streams API','Threads vs Processes'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.addEventListener('click',()=>{$('topic').value=t;render()});$('chips').appendChild(b)});
@@ -159,16 +261,17 @@ let dl=null;
 $('dl').addEventListener('click',async()=>{
  if(!lastBlob)return;
  if(!dl&&!window.claude){ // plain website (e.g. GitHub Pages): a normal browser download works
-  const a=document.createElement('a');a.href=url;a.download='cover_'+slug($('topic').value)+'.png';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();
   $('status').textContent='Downloaded.';return}
  if(!dl){$('status').textContent='Downloads aren\'t available here: press and hold (or right-click) the cover and choose Save image.';return}
- try{await dl.save({filename:'cover_'+slug($('topic').value)+'.png',data:lastBlob});$('status').textContent='Saved.'}
+ try{await dl.save({filename:fileName(),data:lastBlob});$('status').textContent='Saved.'}
  catch(err){const c=err&&err.code;$('status').textContent=c==='declined'?'Download cancelled.':c==='rate_limited'?'One moment, then try again.':'Couldn\'t save here: press and hold (or right-click) the cover and choose Save image.'}
 });
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 base.onload=()=>{ready=true;render();if(document.fonts)document.fonts.load('500 30px "IBM Plex Mono"').then(render).catch(()=>{})};
 base.onerror=()=>{$('status').textContent='The template image did not load. Reload the page.'};
 base.src='base.webp';
+try{{const m=localStorage.getItem('coverMode');if(m==='pe'||m==='tr')setMode(m)}}catch(_){}
 }
 </script>
 </body>
