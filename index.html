@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Java Cover Maker</title>
-<meta name="claude:search" content="A cover maker for Reel and Shorts series, with two styles. Java: type a topic and it appears in cyan and violet pixel letters on the monitor under a big JAVA sign. Prompt Engineering: type a sub-topic and part number and it appears on a gradient card with a 3D speech bubble under a big two-tone series title. Live 9:16 preview and a 1080x1920 PNG download. A template tool, like a thumbnail generator.">
+<meta name="claude:search" content="A cover maker for Reel and Shorts series, with four styles. Java: type a topic and it appears in cyan and violet pixel letters on the monitor under a big JAVA sign. Prompt Engineering: type a sub-topic and part number and it appears on a gradient card with a 3D speech bubble under a big two-tone series title. Interview Trap: trap code and episode number on a mousetrap collage. Java Quiz: topic and quiz number under a big title above a glowing question mark. Live 9:16 preview and a 1080x1920 PNG download. A template tool, like a thumbnail generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a quiet studio tool, matter-of-fact, the cover does the talking
    IDEA: the page is the same grey photo studio the cover was shot in
@@ -44,7 +44,7 @@ input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc)
 .row input{width:20px;height:20px;accent-color:var(--acc)}
 .meta{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
 .meta b{color:var(--ink);font-weight:600}
-.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 26px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 26px}
 .seg button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--dim);font:600 15px/1.2 "IBM Plex Sans",sans-serif;cursor:pointer;padding:0 10px}
 .seg button[aria-pressed=true]{background:#30343a;color:var(--ink);box-shadow:inset 0 0 0 1px #464b52}
 .two{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px}
@@ -72,6 +72,7 @@ input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc)
       <button type="button" id="mJava" aria-pressed="true">Java</button>
       <button type="button" id="mPE" aria-pressed="false">Prompt Engineering</button>
       <button type="button" id="mTR" aria-pressed="false">Interview Trap</button>
+      <button type="button" id="mQZ" aria-pressed="false">Java Quiz</button>
     </div>
     <form id="peUI" autocomplete="off" hidden>
       <div class="two">
@@ -83,6 +84,14 @@ input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc)
       <div class="field"><input type="text" id="peTitle" maxlength="40" value="Prompt Engineering"></div>
       <p class="hint">The first word is dark, the rest grey. Type | to choose where the line breaks.</p>
       <div class="chips" id="peChips" style="margin-bottom:22px"><span>Try one</span></div>
+    </form>
+    <form id="qzUI" autocomplete="off" hidden>
+      <div class="two">
+        <div><label for="qzTopic">Quiz topic</label><div class="field"><input type="text" id="qzTopic" maxlength="44" value="String Pool"></div></div>
+        <div><label for="qzN">Quiz no.</label><div class="field"><input type="text" id="qzN" inputmode="numeric" maxlength="3" value="1"></div></div>
+      </div>
+      <p class="hint">Goes on one line under the title and shrinks to fit. Leave the number empty to hide it.</p>
+      <div class="chips" id="qzChips" style="margin-bottom:22px"><span>Try one</span></div>
     </form>
     <form id="trUI" autocomplete="off" hidden>
       <div class="two">
@@ -153,7 +162,10 @@ function drawLockup(c,sx0,sw,sy1,sh){
  const tw=c.measureText(NAME).width, mw=684*h/404, total=mw+gap+tw, x=sx0+(sw-total)/2, cy=sy1-sh*.075;
  drawMark(c,x+mw/2-((540-540)*0),cy,h);
  c.fillStyle=MARK_COL;c.textBaseline='middle';c.fillText(NAME,x+mw+gap,cy+fs*.04)}
-function render(){if(mode==='pe')return renderPE();if(mode==='tr')return renderTR();renderJava()}
+// only the newest render may reach the preview or the download; older ones that finish late are dropped
+let seq=0,pending=Promise.resolve();
+function show(cv){const id=++seq;lastBlob=null;pending=new Promise(done=>cv.toBlob(bl=>{if(id===seq&&bl){lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url}done()},'image/png'))}
+function render(){if(mode==='pe')return renderPE();if(mode==='tr')return renderTR();if(mode==='qz')return renderQZ();renderJava()}
 function renderJava(){
  if(!ready)return;
  const raw=$('topic').value, bad=[...new Set([...raw].filter(ch=>ch!=='|'&&!G[ch.toUpperCase()]))];
@@ -177,7 +189,7 @@ function renderJava(){
  c.fillStyle='rgba(0,0,0,.15)';for(let yy=sy0;yy<sy1;yy+=3)c.fillRect(sx0,yy,sw,1);
  const e=Math.round(sw/14);
  [[sx0,sy0,sx0+e,sy0,sx0,sy0,e,sh],[sx1,sy0,sx1-e,sy0,sx1-e,sy0,e,sh],[sx0,sy0,sx0,sy0+e,sx0,sy0,sw,e],[sx0,sy1,sx0,sy1-e,sx0,sy1-e,sw,e]].forEach(([a,b2,cx,d,x,y2,w,h])=>{const g=c.createLinearGradient(a,b2,cx,d);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x,y2,w,h)});
- cv.toBlob(bl=>{lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url},'image/png');
+ show(cv);
  try{localStorage.setItem('javaCoverTopic',raw)}catch(_){}
 }
 // ---------- Prompt Engineering series ----------
@@ -207,7 +219,7 @@ function renderPE(){
  if(sub){for(;f>=36;f-=2){c.font='700 '+f+'px Inter, sans-serif';if('letterSpacing' in c)c.letterSpacing=(-.03*f)+'px';L=wrap(c,sub,470);if(L.length*f*1.02<=330&&Math.max(...L.map(l=>c.measureText(l).width))<=470)break}
   c.fillStyle='#fff';c.textBaseline='top';L.forEach((l,i)=>c.fillText(l,96,subTop+i*f*1.02));if('letterSpacing' in c)c.letterSpacing='0px'}
  $('warn').textContent='';$('status').textContent=sub?(L.length+(L.length>1?' lines':' line')+' · '+(f>=60?'big and clear':f>=46?'good size':'small: try a shorter sub-topic')):'Type a sub-topic to put it on the card.';
- cv.toBlob(bl=>{lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url},'image/png');
+ show(cv);
  try{localStorage.setItem('peCover',JSON.stringify({sub,part:$('pePart').value,title:$('peTitle').value}))}catch(_){}
 }
 // ---------- Interview Trap series ----------
@@ -226,7 +238,7 @@ function renderTR(){
  const parts=code.split(/(==|!=|&&|\|\||[+\-*\/%])/);let x=96;
  parts.forEach((t,i)=>{if(!t)return;c.fillStyle=i%2?'#F2443F':'#EFE9DD';c.fillText(t,x,1462+32);x+=c.measureText(t).width});
  LS('0px');$('warn').textContent='';$('status').textContent=f>=56?'Code line: big and clear':f>=44?'Code line: good size':'Code line: small, try shorter code';
- cv.toBlob(bl=>{lastBlob=bl;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);$('out').src=url},'image/png');
+ show(cv);
  try{localStorage.setItem('trCover',JSON.stringify({code:$('trCode').value,ep:$('trEp').value,hook:$('trHook').value}))}catch(_){}
 }
 try{const o=JSON.parse(localStorage.getItem('trCover')||'null');if(o){$('trCode').value=o.code||'';$('trEp').value=o.ep||'1';$('trHook').value=o.hook??''}}catch(_){}
@@ -235,18 +247,45 @@ $('trUI').addEventListener('submit',e=>{e.preventDefault();render()});
 [['0.1 + 0.2 == 0.3 ?',1],['"a" == new String("a")',2],['i = i++ + ++i',3],['Integer 127 == 127',4],['finally vs return',5]].forEach(([t,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n+' · '+t;b.addEventListener('click',()=>{$('trCode').value=t;$('trEp').value=n;render()});$('trChips').appendChild(b)});
 trBase.onload=()=>{trReady=true;if(document.fonts)Promise.all(['700 132px "Roboto Mono"','500 64px "Roboto Mono"','500 30px Inter'].map(f=>document.fonts.load(f))).then(()=>{if(mode==='tr')render()}).catch(()=>{});if(mode==='tr')render()};
 trBase.src='trap_base.webp';
-function setMode(m){mode=m;$('mJava').setAttribute('aria-pressed',m==='java');$('mPE').setAttribute('aria-pressed',m==='pe');$('mTR').setAttribute('aria-pressed',m==='tr');$('trUI').hidden=m!=='tr';
+// ---------- Java Quiz series ----------
+const qzPlate=new Image(); let qzReady=false;
+const qzNum=()=>{const d=$('qzN').value.replace(/\D/g,'');return d?d.padStart(2,'0'):''};
+function renderQZ(){
+ if(!qzReady)return;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(qzPlate,0,0,W,H);
+ const LS=v=>{if('letterSpacing' in c)c.letterSpacing=v};
+ c.textAlign='left';c.textBaseline='middle';
+ c.font='600 30px Inter, sans-serif';const nw=c.measureText(NAME).width,mw=56,bx=(W-(mw+14+nw))/2;
+ drawMark(c,bx+mw/2,279,33,'#02030A');c.fillStyle='#C9D0E0';c.fillText(NAME,bx+mw+14,280);
+ c.textBaseline='alphabetic';c.font='800 206px Inter, sans-serif';LS('-11.3px');const T='Java Quiz',tw=c.measureText(T).width,tx=(W-tw)/2;
+ const g1=c.createLinearGradient(tx,0,tx+tw,0);g1.addColorStop(.1,'#22D3EE');g1.addColorStop(.9,'#8B5CF6');c.fillStyle=g1;c.fillText(T,tx,490);
+ const g2=c.createLinearGradient(0,402,0,527);g2.addColorStop(0,'rgba(255,255,255,1)');g2.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g2;c.fillText(T,tx,490);
+ const n=qzNum()?'#'+qzNum():'',t=$('qzTopic').value.trim();let f=58,a=0,b=0,gap=0;
+ const fN=()=>{c.font='700 '+f*.92+'px "JetBrains Mono", monospace';LS(-.02*f+'px')},fT=()=>{c.font='600 '+f+'px Inter, sans-serif';LS(-.025*f+'px')};
+ for(;;f-=2){fN();a=n?c.measureText(n).width:0;fT();b=t?c.measureText(t).width:0;gap=n&&t?f*.4:0;if(a+gap+b<=900||f<=34)break}
+ const x=(W-(a+gap+b))/2;if(n){fN();c.fillStyle='#22D3EE';c.fillText(n,x,590)}if(t){fT();c.fillStyle='#fff';c.fillText(t,x+a+gap,590)}
+ LS('0px');$('warn').textContent='';$('status').textContent=!t?'Type a topic to put it under the title.':f>=50?'Topic: big and clear':f>=42?'Topic: good size':'Topic: small, try a shorter one';
+ show(cv);
+ try{localStorage.setItem('qzCover',JSON.stringify({topic:$('qzTopic').value,n:$('qzN').value}))}catch(_){}
+}
+try{const o=JSON.parse(localStorage.getItem('qzCover')||'null');if(o){$('qzTopic').value=o.topic||'';$('qzN').value=o.n||''}}catch(_){}
+['qzTopic','qzN'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tp);tp=setTimeout(render,120)}));
+$('qzUI').addEventListener('submit',e=>{e.preventDefault();render()});
+[['String Pool',1],['HashMap',2],['Exception Handling',3],['Method Overriding',4],['Static vs Instance',5]].forEach(([t,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n+' · '+t;b.addEventListener('click',()=>{$('qzTopic').value=t;$('qzN').value=n;render()});$('qzChips').appendChild(b)});
+qzPlate.onload=()=>{qzReady=true;if(document.fonts)Promise.all(['800 206px Inter','600 58px Inter','700 53px "JetBrains Mono"'].map(f=>document.fonts.load(f))).then(()=>{if(mode==='qz')render()}).catch(()=>{});if(mode==='qz')render()};
+qzPlate.src='quiz_plate.webp';
+function setMode(m){mode=m;$('mJava').setAttribute('aria-pressed',m==='java');$('mPE').setAttribute('aria-pressed',m==='pe');$('mTR').setAttribute('aria-pressed',m==='tr');$('trUI').hidden=m!=='tr';$('mQZ').setAttribute('aria-pressed',m==='qz');$('qzUI').hidden=m!=='qz';
  $('javaUI').hidden=m!=='java';$('markRow').hidden=m!=='java';$('javaMeta').hidden=m!=='java';$('peUI').hidden=m!=='pe';
- $('lede').textContent=m==='java'?'Type the video\'s topic. It appears on the monitor under the JAVA sign, sized to fit, and you download a 1080×1920 cover.':m==='tr'?'Type the trap code and episode number. They go in the [#01] box and on the bottom code line under the mousetrap, and you download a 1080×1920 cover.':'Type the sub-topic and part number. They go on the gradient card under the big series title, and you download a 1080×1920 cover.';
+ $('lede').textContent=m==='java'?'Type the video\'s topic. It appears on the monitor under the JAVA sign, sized to fit, and you download a 1080×1920 cover.':m==='qz'?'Type the quiz topic and number. They go under the Java Quiz title above the glowing question mark, and you download a 1080×1920 cover.':m==='tr'?'Type the trap code and episode number. They go in the [#01] box and on the bottom code line under the mousetrap, and you download a 1080×1920 cover.':'Type the sub-topic and part number. They go on the gradient card under the big series title, and you download a 1080×1920 cover.';
  try{localStorage.setItem('coverMode',m)}catch(_){}render()}
-$('mJava').addEventListener('click',()=>setMode('java'));$('mPE').addEventListener('click',()=>setMode('pe'));$('mTR').addEventListener('click',()=>setMode('tr'));
+$('mJava').addEventListener('click',()=>setMode('java'));$('mPE').addEventListener('click',()=>setMode('pe'));$('mTR').addEventListener('click',()=>setMode('tr'));$('mQZ').addEventListener('click',()=>setMode('qz'));
 try{const o=JSON.parse(localStorage.getItem('peCover')||'null');if(o){$('peSub').value=o.sub||'';$('pePart').value=o.part||'';$('peTitle').value=o.title||'Prompt Engineering'}}catch(_){}
 let tp;['peSub','pePart','peTitle'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tp);tp=setTimeout(render,120)}));
 $('peUI').addEventListener('submit',e=>{e.preventDefault();render()});
 [['What is prompt engineering?',1],['4 key elements',2],['Zero, one or few-shot',3],['Chain-of-thought',4],['5 tips for better prompts',5]].forEach(([t,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n+' · '+t;b.addEventListener('click',()=>{$('peSub').value=t;$('pePart').value=n;render()});$('peChips').appendChild(b)});
 plate.onload=()=>{plateReady=true;if(document.fonts)Promise.all(['800 40px Inter','700 40px Inter','600 30px Inter','600 28px "JetBrains Mono"'].map(f=>document.fonts.load(f))).then(()=>{if(mode==='pe')render()}).catch(()=>{});if(mode==='pe')render()};
 plate.src='pe_plate.webp';
-const fileName=()=>mode==='tr'?('trap_'+(($('trEp').value.replace(/\D/g,'')||'1').padStart(2,'0'))+'.png'):mode==='pe'?('reel_'+($('pePart').value.trim()?'part'+$('pePart').value.trim().padStart(2,'0')+'_':'')+slug($('peSub').value)+'.png'):'cover_'+slug($('topic').value)+'.png';
+const fileName=()=>mode==='qz'?('quiz_'+(qzNum()?qzNum()+'_':'')+slug($('qzTopic').value)+'.png'):mode==='tr'?('trap_'+(($('trEp').value.replace(/\D/g,'')||'1').padStart(2,'0'))+'.png'):mode==='pe'?('reel_'+($('pePart').value.trim()?'part'+$('pePart').value.trim().padStart(2,'0')+'_':'')+slug($('peSub').value)+'.png'):'cover_'+slug($('topic').value)+'.png';
 const slug=t=>t.toLowerCase().replace(/\|/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cover';
 
 ['JDK vs JRE vs JVM','HashMap Internals','OOP Basics','Exceptions in Java','Streams API','Threads vs Processes'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.addEventListener('click',()=>{$('topic').value=t;render()});$('chips').appendChild(b)});
@@ -259,6 +298,8 @@ $('guides').addEventListener('change',e=>$('phone').classList.toggle('guides',e.
 
 let dl=null;
 $('dl').addEventListener('click',async()=>{
+ clearTimeout(tm);clearTimeout(tp);render();
+ for(let p;p!==pending;){p=pending;await p}
  if(!lastBlob)return;
  if(!dl&&!window.claude){ // plain website (e.g. GitHub Pages): a normal browser download works
   const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();
@@ -271,7 +312,7 @@ if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{
 base.onload=()=>{ready=true;render();if(document.fonts)document.fonts.load('500 30px "IBM Plex Mono"').then(render).catch(()=>{})};
 base.onerror=()=>{$('status').textContent='The template image did not load. Reload the page.'};
 base.src='base.webp';
-try{{const m=localStorage.getItem('coverMode');if(m==='pe'||m==='tr')setMode(m)}}catch(_){}
+try{{const m=localStorage.getItem('coverMode');if(m==='pe'||m==='tr'||m==='qz')setMode(m)}}catch(_){}
 }
 </script>
 </body>
